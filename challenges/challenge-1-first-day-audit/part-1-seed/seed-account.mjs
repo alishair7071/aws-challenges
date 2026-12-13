@@ -35,9 +35,16 @@ export async function seedAccount({ iam = makeIam(), s3 = makeS3(), rootFile = R
 
   // STEP 4: access keys that nobody ever used. aqib's key is switched off already, so it is not a problem.
   // YOUR TURN start
-  // HINT: CreateAccessKeyCommand({ UserName }) for asif, ci-deploy and old-contractor, and for aqib too.
-  // HINT: then UpdateAccessKeyCommand({ UserName: 'aqib', AccessKeyId, Status: 'Inactive' }) for aqib's key.
-  // YOUR TURN end
+for (const UserName of ['asif', 'ci-deploy', 'old-contractor']) {
+  await iam.send(new CreateAccessKeyCommand({ UserName }));
+}
+const aqibKey = await iam.send(new CreateAccessKeyCommand({ UserName: 'aqib' }));
+await iam.send(new UpdateAccessKeyCommand({
+  UserName: 'aqib',
+  AccessKeyId: aqibKey.AccessKey.AccessKeyId,
+  Status: 'Inactive',
+}));
+ // YOUR TURN end
 
   // STEP 5: two buckets. The private one blocks public access. The public one allows everyone to read.
   await s3.send(new CreateBucketCommand({ Bucket: PRIVATE_BUCKET }));
@@ -47,7 +54,10 @@ export async function seedAccount({ iam = makeIam(), s3 = makeS3(), rootFile = R
   }));
   await s3.send(new CreateBucketCommand({ Bucket: PUBLIC_BUCKET }));
   // YOUR TURN start
-  // HINT: PutBucketPolicyCommand({ Bucket: PUBLIC_BUCKET, Policy: JSON.stringify(publicReadPolicy(PUBLIC_BUCKET)) })
+  await s3.send(new PutBucketPolicyCommand({
+  Bucket: PUBLIC_BUCKET,
+  Policy: JSON.stringify(publicReadPolicy(PUBLIC_BUCKET)),
+}));
   // YOUR TURN end
 }
 

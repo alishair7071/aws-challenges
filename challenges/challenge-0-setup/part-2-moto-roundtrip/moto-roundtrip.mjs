@@ -16,13 +16,13 @@ export async function run() {
   const before = await names();
 
   // STEP 3: create the bucket Daftar will use for its notes.
-  // YOUR TURN start
+  await client.send(new CreateBucketCommand({ Bucket: BUCKET }));
   // HINT: client.send(new CreateBucketCommand({ Bucket: BUCKET }))
   // YOUR TURN end
   const during = await names();
 
   // STEP 4: delete it again. The account is empty once more.
-  // YOUR TURN start
+ await client.send(new DeleteBucketCommand({ Bucket: BUCKET }));
   // HINT: client.send(new DeleteBucketCommand({ Bucket: BUCKET }))
   // YOUR TURN end
   const after = await names();

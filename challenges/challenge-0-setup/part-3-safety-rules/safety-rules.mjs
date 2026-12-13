@@ -16,9 +16,12 @@ export const SAFE_ENV = {
 // STEP 2: write the unsafe setups. Each one changes a single thing and must be refused for its own reason.
 export const scenarios = [
   // YOUR TURN start
-  // HINT: { name: 'text for people', env: { VARIABLE: 'value' } }. Cover six different rules:
-  // HINT: a remote AWS_ENDPOINT_URL, a remote AWS_ENDPOINT_URL_S3, AWS_IGNORE_CONFIGURED_ENDPOINT_URLS,
-  // HINT: a key starting AKIA, an AWS_SESSION_TOKEN, and an AWS_PROFILE.
+  { name: 'endpoint points at real AWS', env: { AWS_ENDPOINT_URL: 'https://s3.amazonaws.com' } },
+  { name: 'S3 endpoint points at real AWS', env: { AWS_ENDPOINT_URL_S3: 'https://s3.amazonaws.com' } },
+  { name: 'SDK told to ignore configured endpoints', env: { AWS_IGNORE_CONFIGURED_ENDPOINT_URLS: '1' } },
+  { name: 'access key looks like a real AWS key', env: { AWS_ACCESS_KEY_ID: 'AKIAABCDEFGHIJKLMNOP' } },
+  { name: 'a session token is present', env: { AWS_SESSION_TOKEN: 'fake-session-token' } },
+  { name: 'a named profile is set', env: { AWS_PROFILE: 'default' } },
   // YOUR TURN end
 ];
 

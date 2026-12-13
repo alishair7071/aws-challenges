@@ -18,24 +18,41 @@ export function fixRoot(rootFile = ROOT_FILE) {
 // STEP 3: a strong password policy: 14 characters, all four types, passwords expire in 90 days, last 24 cannot be reused.
 export async function fixPasswordPolicy(iam) {
   // YOUR TURN start
-  // HINT: UpdateAccountPasswordPolicyCommand({ MinimumPasswordLength, RequireSymbols, RequireNumbers,
-  // HINT:   RequireUppercaseCharacters, RequireLowercaseCharacters, MaxPasswordAge, PasswordReusePrevention })
-  // YOUR TURN end
+  await iam.send(new UpdateAccountPasswordPolicyCommand({
+    MinimumPasswordLength: 14,
+    RequireSymbols: true,
+    RequireNumbers: true,
+    RequireUppercaseCharacters: true,
+    RequireLowercaseCharacters: true,
+    MaxPasswordAge: 90,
+    PasswordReusePrevention: 24,
+  })); // YOUR TURN end
 }
 
 // STEP 4: close the public bucket. Turn on all four Block Public Access settings and remove the public policy.
 export async function fixBucket(s3, bucket) {
   // YOUR TURN start
-  // HINT: PutPublicAccessBlockCommand with BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets all true.
-  // HINT: DeleteBucketPolicyCommand({ Bucket })
+ await s3.send(new PutPublicAccessBlockCommand({
+    Bucket: bucket,
+    PublicAccessBlockConfiguration: {
+      BlockPublicAcls: true,
+      IgnorePublicAcls: true,
+      BlockPublicPolicy: true,
+      RestrictPublicBuckets: true,
+    },
+  }));
+  await s3.send(new DeleteBucketPolicyCommand({ Bucket: bucket }));
   // YOUR TURN end
 }
 
 // STEP 5: switch an unused key off. Switching off can be undone; deleting cannot, so it comes later.
 export async function fixKey(iam, finding) {
   // YOUR TURN start
-  // HINT: UpdateAccessKeyCommand({ UserName, AccessKeyId, Status: 'Inactive' }). The finding carries user and keyId.
-  // YOUR TURN end
+   await iam.send(new UpdateAccessKeyCommand({
+    UserName: finding.UserName,
+    AccessKeyId: finding.AccessKeyId,
+    Status: 'Inactive',
+  })); // YOUR TURN end
 }
 
 // STEP 6: fix each finding by its check name.
