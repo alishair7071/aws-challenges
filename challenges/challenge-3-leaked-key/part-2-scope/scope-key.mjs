@@ -15,11 +15,30 @@ export const TRUSTED_IPS = ['198.51.100.10']; // the CI server, where this key l
 //   objectsRead     distinct "bucket/key" read by a successful GetObject
 //   instancesLaunched  ids in the responseElements.instances of successful RunInstances calls
 //   writes          names of successful calls that are not read-only, sorted and distinct
+
 export function scopeKey(events, keyId, trustedIps) {
-  // YOUR TURN start
-  // HINT: first keep only events with userIdentity.accessKeyId === keyId. Split them by sourceIPAddress.
-  // HINT: use countBy from part 1 for byEvent. eventTime is an ISO text, so sorting as text sorts by time.
-  // YOUR TURN end
+  const keyEvents = events.filter((e) => e.userIdentity.accessKeyId === keyId);
+  const suspect = keyEvents.filter((e) => !trustedIps.includes(e.sourceIPAddress));
+  const ok = suspect.filter((e) => !e.errorCode);
+  const times = suspect.map((e) => e.eventTime).sort();
+  const distinct = (list) => [...new Set(list)].sort();
+  return {
+    keyId,
+    owner: keyEvents[0]?.userIdentity.userName,
+    trustedCalls: keyEvents.length - suspect.length,
+    suspect: {
+      calls: suspect.length,
+      failed: suspect.length - ok.length,
+      firstSeen: times[0] ?? null,
+      lastSeen: times[times.length - 1] ?? null,
+      sourceIps: distinct(suspect.map((e) => e.sourceIPAddress)),
+      regions: distinct(suspect.map((e) => e.awsRegion)),
+      byEvent: countBy(suspect, (e) => `${e.eventSource.split('.')[0]}:${e.eventName}${e.errorCode ? ` (${e.errorCode})` : ''}`),
+      objectsRead: distinct(ok.filter((e) => e.eventName === 'GetObject').map((e) => `${e.requestParameters.bucketName}/${e.requestParameters.key}`)).length,
+      instancesLaunched: distinct(ok.filter((e) => e.eventName === 'RunInstances').flatMap((e) => e.responseElements?.instances ?? [])).length,
+      writes: distinct(ok.filter((e) => !e.readOnly).map((e) => e.eventName)),
+    },
+  };
 }
 
 export async function run() {

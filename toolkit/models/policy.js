@@ -92,7 +92,28 @@ function* statementsOf(document) {
 //           matched: { policy, statement, sid } | null }   (policy: index in `policies`, or 'boundary')
 export function evaluate(request, policies, boundary = null) {
   // YOUR TURN start
-  // HINT: loop over every statement of every policy and the boundary; a matching Deny returns first.
-  // HINT: then look for a matching Allow in the policies; then, if there is a boundary, one in the boundary.
+  const find = (docs, effect) => {
+    for (let policy = 0; policy < docs.length; policy++) {
+      for (const { statement, index } of statementsOf(docs[policy])) {
+        if (statement.Effect === effect && statementMatches(statement, request)) {
+          return { policy, statement: index, sid: statement.Sid };
+        }
+      }
+    }
+    return null;
+  };
+  const all = boundary ? [...policies, boundary] : policies;
+  const deny = find(all, 'Deny');
+  if (deny) {
+    if (boundary && deny.policy === policies.length) deny.policy = 'boundary';
+    return { decision: 'Deny', reason: 'explicit-deny', matched: deny };
+  }
+  const allow = find(policies, 'Allow');
+  if (!allow) return { decision: 'Deny', reason: 'no-allow', matched: null };
+  if (boundary) {
+    const inside = find([boundary], 'Allow');
+    if (!inside) return { decision: 'Deny', reason: 'outside-boundary', matched: null };
+  }
+  return { decision: 'Allow', reason: 'allowed', matched: allow };
   // YOUR TURN end
 }

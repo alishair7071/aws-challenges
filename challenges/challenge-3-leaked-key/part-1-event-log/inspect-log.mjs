@@ -16,8 +16,12 @@ export function loadEvents(file = LOG_FILE) {
 // Biggest count first; when counts are equal, sort by key.
 export function countBy(items, keyOf) {
   // YOUR TURN start
-  // HINT: put the counts in a Map, then turn it into an array of [key, count] pairs and sort it.
-  // YOUR TURN end
+  const counts = new Map();
+  for (const item of items) {
+    const key = keyOf(item);
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return Array.from(counts.entries()).sort(([a, c1], [b, c2]) => c2 - c1 || a.localeCompare(b));
 }
 
 // STEP 3: for each access key, how many calls, from how many addresses and regions.
